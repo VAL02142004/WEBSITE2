@@ -1,0 +1,68 @@
+VNEthics Teacher Management System - Database Schema
+====================================================
+
+┌─────────────────────────────────────────────────────────────────┐
+│                        AUTHENTICATION LAYER                      │
+└─────────────────────────────────────────────────────────────────┘
+
+                    auth.users (Supabase Auth)
+                           │
+                    ┌──────┴──────┐
+                    │             │
+                    ▼             ▼
+            user_profiles    profiles
+            (Game Users)     (Teachers)
+                    │             │
+                    ▼             ▼
+            ┌─────────────┐  ┌─────────────┐
+            │ save_games  │  │user_preferences│
+            │game_progress│  │user_notifications│
+            └─────────────┘  └─────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      TEACHER MANAGEMENT                          │
+└─────────────────────────────────────────────────────────────────┘
+
+    students ──────┐
+         │         │
+         ▼         ▼
+student_progress  classes
+         │
+         ▼
+    scenarios
+
+┌─────────────────────────────────────────────────────────────────┐
+│                         ANALYTICS LAYER                         │
+└─────────────────────────────────────────────────────────────────┘
+
+    v_game_progress ──── v_scenario_analytics
+    user_dashboard
+
+KEY RELATIONSHIPS:
+==================
+
+1. AUTHENTICATION FLOW:
+   auth.users → user_profiles (Game accounts)
+   auth.users → profiles (Teacher accounts)
+   auth.users → students (Student accounts)
+
+2. GAME INTEGRATION:
+   user_profiles → save_games (1:Many)
+   user_profiles → game_progress (1:Many)
+   game_progress → scenario_analytics (Aggregated)
+
+3. TEACHER MANAGEMENT:
+   students → student_progress (1:Many)
+   scenarios → student_progress (1:Many)
+   classes (Independent)
+
+4. SETTINGS:
+   profiles → user_preferences (1:1)
+   profiles → user_notifications (1:1)
+
+DATA FLOW:
+==========
+
+Teacher Management → Student Creation → Auth User → Game Account
+                    ↓
+               VNEthics Game Play → Progress Tracking → Analytics
